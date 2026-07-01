@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ASOCICH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+        }
+
+        /* Fondo decorativo para notar la transparencia */
+        body::before {
+            content: "";
+            position: fixed;
+            top: -10%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .highlight {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #1e40af;
+            padding: 0 2px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+        }
+
+        .item-card:active {
+            transform: scale(0.98);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background-color: rgba(255, 255, 255, 0.75);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .complexity-bar {
+            height: 6px;
+            border-radius: 10px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-item {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1.2em 1.2em;
+        }
+
+        .glass-input {
+            background: rgba(248, 250, 252, 0.6);
+            border: 2px solid rgba(226, 232, 240, 0.5);
+        }
+
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="pb-10">
+
+    <!-- Header con Filtros Avanzados (Sticky) -->
+    <div class="sticky-header shadow-sm">
+        <div class="max-w-4xl mx-auto p-4">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="bg-blue-600 p-2 rounded-xl text-white shadow-lg shadow-blue-200">
+                        <i class="fa-solid fa-filter"></i>
+                    </div>
+                    <span class="font-extrabold text-slate-800 tracking-tight text-xl">ASOCICH</span>
+                </div>
+                <div id="statsCounter" class="text-[10px] font-black uppercase text-blue-600 bg-blue-100/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-blue-200/50">
+                    Listo
+                </div>
+            </div>
+            
+            <div class="space-y-3">
+                <!-- Barra de búsqueda -->
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        inputmode="text"
+                        placeholder="Buscar por código o nombre..."
+                        class="block w-full pl-10 pr-4 py-3.5 glass-input rounded-2xl focus:ring-4 focus:ring-blue-100 transition-all outline-none text-base text-slate-800 placeholder:text-slate-400"
+                    >
+                </div>
+
+                <!-- Filtros secundarios -->
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="categoryFilter" class="w-full glass-input text-slate-600 text-[11px] font-bold py-3 px-4 rounded-xl outline-none transition-all">
+                        <option value="">Todas las áreas</option>
+                    </select>
+                    
+                    <select id="complexityFilter" class="w-full glass-input text-slate-600 text-[11px] font-bold py-3 px-4 rounded-xl outline-none transition-all">
+                        <option value="">Cualquier nivel</option>
+                        <option value="1">Nivel 1</option>
+                        <option value="2">Nivel 2</option>
+                        <option value="3">Nivel 3</option>
+                        <option value="4">Nivel 4</option>
+                        <option value="5">Nivel 5</option>
+                        <option value="6">Nivel 6</option>
+                        <option value="7">Nivel 7</option>
+                        <option value="8">Nivel 8</option>
+                        <option value="9">Nivel 9</option>
+                        <option value="10">Nivel 10</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto p-4">
+        <!-- Resultados -->
+        <div id="resultsContainer" class="space-y-6"></div>
+
+        <!-- Pantalla de inicio -->
+        <div id="initialState" class="py-24 text-center">
+            <div class="bg-white/40 backdrop-blur-sm w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-white/50">
+                <i class="fa-solid fa-sliders text-blue-400/60 text-3xl"></i>
+            </div>
+            <p class="text-slate-500 font-bold text-lg">Configura tu búsqueda</p>
+            <p class="text-slate-400 text-sm mt-1">Usa los filtros superiores para comenzar</p>
+        </div>
+
+        <!-- Sin resultados -->
+        <div id="emptyState" class="hidden py-24 text-center">
+            <div class="bg-rose-100/30 backdrop-blur-sm w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 border border-rose-100/50">
+                <i class="fa-solid fa-circle-exclamation text-rose-300 text-3xl"></i>
+            </div>
+            <p class="text-slate-500 font-bold text-lg">No hay coincidencias</p>
+            <p class="text-slate-400 text-sm mt-1">Prueba con otros criterios de filtro</p>
+        </div>
+    </div>
+
+    <!-- Notificación Flotante -->
+    <div id="toast" class="fixed bottom-10 left-4 right-4 md:left-1/2 md:right-auto md:-translate-x-1/2 bg-slate-900/90 backdrop-blur-md text-white px-8 py-5 rounded-3xl shadow-2xl opacity-0 transition-all pointer-events-none z-50 flex items-center justify-center gap-4">
+        <div class="bg-green-500 p-1.5 rounded-full">
+            <i class="fa-solid fa-check text-[10px]"></i>
+        </div>
+        <span class="font-bold text-sm tracking-wide text-center">Código copiado con éxito</span>
+    </div>
+
+    <script>
+        const database = [
+            {
+                categoria: "OPERACIONES DE GLÁNDULAS TIROIDES Y PARATIROIDES",
+                items: [
+                    { cod: "040101", desc: "Tiroidectomía total con vaciamiento ganglionar radical unilateral.", compl: 7 },
+                    { cod: "040102", desc: "Tiroidectomía total con vaciamiento ganglionar radical bilateral.", compl: 8 },
+                    { cod: "040103", desc: "Tiroidectomía total o subtotal bilateral.", compl: 6 },
+                    { cod: "040104", desc: "Lobectomía o hemitiroidectomía.", compl: 5 },
+                    { cod: "040105", desc: "Exéresis de quiste tirogloso.", compl: 5 },
+                    { cod: "040106", desc: "Punción biopsia de tiroides.", compl: 3 },
+                    { cod: "040107", desc: "Incisión y drenaje de quiste tirogloso infectado.", compl: 4 },
+                    { cod: "040108", desc: "Resección por tumor paratiroideo.", compl: 4 },
+                    { cod: "040109", desc: "Resección e implante de tejido paratiroideo.", compl: 6 },
+                    { cod: "040110", desc: "Cirugía del hiperparatiroidismo.", compl: 6 },
+                    { cod: "040111", desc: "Reoperaciones por hiperparatiroidismo.", compl: 8 },
+                    { cod: "040112", desc: "Tiroidectomía por bocio endotorácico (vía cervical).", compl: 8 },
+                    { cod: "040113", desc: "Tiroidectomía por bocio endotorácico (esternotomía).", compl: 9 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES DE GLÁNDULAS SUPRARRENALES",
+                items: [
+                    { cod: "040201", desc: "Adrenalectomía unilateral.", compl: 6 },
+                    { cod: "040202", desc: "Adrenalectomía bilateral.", compl: 7 },
+                    { cod: "040203", desc: "Adrenalectomía unilateral laparoscópica.", compl: 7 },
+                    { cod: "040204", desc: "Adrenalectomía bilateral laparoscópica.", compl: 8 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES DE LA PARED TORÁCICA",
+                items: [
+                    { cod: "050101", desc: "Resección de tumores parietales que incluyan pleura parietal, costillas y músculos intercostales.", compl: 7 },
+                    { cod: "050102", desc: "Operación Plástica por tórax en carina o excavado.", compl: 8 },
+                    { cod: "050103", desc: "Operaciones de colapso sin resección musculocostal.", compl: 7 },
+                    { cod: "050105", desc: "Punción para bloqueo anestésico intercostal.", compl: 4 },
+                    { cod: "050106", desc: "Ventana torácica para tratamiento del empiema.", compl: 7 },
+                    { cod: "050108", desc: "Reparación de hernias diafragmáticas a través de toracotomía o toracofrenotomía.", compl: 7 },
+                    { cod: "050109", desc: "Resección de tumores parietales que incluyan pleura parietal, músculos intercostales y 3 costillas o menos.", compl: 6 },
+                    { cod: "050110", desc: "Resección amplia de pared torácica con reemplazo protésico.", compl: 8 },
+                    { cod: "050111", desc: "Extracción de alambres esternales.", compl: 4 },
+                    { cod: "050114", desc: "Biopsia de tumor de pared torácica.", compl: 4 },
+                    { cod: "050115", desc: "Resección quirúrgica de tumores de partes blandas.", compl: 5 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN LA TRÁQUEA CERVICAL",
+                items: [
+                    { cod: "050201", desc: "Traqueoplastia cervical post-resección Traqueal.", compl: 8 },
+                    { cod: "050202", desc: "Traqueostomía o traqueotomía.", compl: 4 },
+                    { cod: "050203", desc: "Traqueorrafia de acceso cervical.", compl: 5 },
+                    { cod: "050204", desc: "Retraqueostomía.", compl: 6 },
+                    { cod: "050205", desc: "Punción traqueal.", compl: 3 },
+                    { cod: "050206", desc: "Resecciones traqueales que requieren reemplazo protésico.", compl: 8 },
+                    { cod: "050207", desc: "Traqueostomía percutánea.", compl: 5 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES SOBRE LA TRAQUEA TORÁCICA CARINA Y BRONQUIOS",
+                items: [
+                    { cod: "050301", desc: "Traqueoplastia o broncoplastía por acceso torácico.", compl: 8 },
+                    { cod: "050302", desc: "Broncotomía y/o broncorrafia.", compl: 7 },
+                    { cod: "050303", desc: "Colocación de catéter intracavitario pulmonar, cavernostomía, etc.", compl: 7 },
+                    { cod: "050304", desc: "Toracotomía o toracoscopía para tratamiento de fístula de muñón bronquial.", compl: 8 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES SOBRE EL PULMÓN PLEURA Y MEDIASTINO",
+                items: [
+                    { cod: "050401", desc: "Resecciones pulmonares complejas (carina, vena cava, etc.).", compl: 8 },
+                    { cod: "050402", desc: "Escisión local de lesión pulmonar o biopsia por toracotomía.", compl: 7 },
+                    { cod: "050403", desc: "Resección de tumores benignos en el mediastino.", compl: 7 },
+                    { cod: "050404", desc: "Neumomediastino.", compl: 4 },
+                    { cod: "050405", desc: "Mediastinoscopía, mediastinotomía.", compl: 6 },
+                    { cod: "050406", desc: "Toracotomía amplia exploradora.", compl: 7 },
+                    { cod: "050407", desc: "Avenamiento pleural por toracotomía con sonda.", compl: 4 },
+                    { cod: "050408", desc: "Punción pleural diagnóstica o terapéutica.", compl: 3 },
+                    { cod: "050409", desc: "Punción pleural con agujas especiales.", compl: 3 },
+                    { cod: "050410", desc: "Biopsia de grasa pre-escalénica (Daniels).", compl: 4 },
+                    { cod: "050411", desc: "Tratamiento de enfermedad bullosa por videotoracoscopía.", compl: 6 },
+                    { cod: "050412", desc: "Pleuroscopía, toracoscopía diagnóstica.", compl: 4 },
+                    { cod: "050413", desc: "Tratamiento de fístulas aéreas parenquimatosas.", compl: 6 },
+                    { cod: "050414", desc: "Lobectomía pulmonar / Segmentectomía.", compl: 7 },
+                    { cod: "050415", desc: "Neumonectomía.", compl: 8 },
+                    { cod: "050416", desc: "Traqueotomía mediastinal con resección esternal.", compl: 7 },
+                    { cod: "050417", desc: "Resección y reparación de carina.", compl: 8 },
+                    { cod: "050418", desc: "Resección de lesiones pulmonares bilaterales.", compl: 8 },
+                    { cod: "050419", desc: "Punción pulmonar diagnóstica.", compl: 4 },
+                    { cod: "050420", desc: "Resección de tumores malignos mediastinales.", compl: 8 },
+                    { cod: "050422", desc: "Punción de mediastino.", compl: 4 },
+                    { cod: "050423", desc: "Tratamiento plástico de la mediastinitis.", compl: 7 },
+                    { cod: "050424", desc: "Colocación de válvula Pleuroperitoneal.", compl: 6 },
+                    { cod: "050425", desc: "Ventana pleuropericárdica.", compl: 7 },
+                    { cod: "050426", desc: "Resección de tumores pleurales.", compl: 7 },
+                    { cod: "050427", desc: "Resección de tumores pleurales difusos.", compl: 6 },
+                    { cod: "050428", desc: "Pleurectomía parietal más neumonectomía.", compl: 8 },
+                    { cod: "050429", desc: "Decorticación de pulmón por empiema crónico.", compl: 7 },
+                    { cod: "050430", desc: "Reducción quirúrgica volumétrica pulmonar.", compl: 7 },
+                    { cod: "050431", desc: "Simpatectomía torácica videotoracoscópica.", compl: 6 },
+                    { cod: "050432", desc: "Punción de pericardio.", compl: 4 },
+                    { cod: "050433", desc: "Ventana pericardio-peritoneal subxifoidea.", compl: 5 },
+                    { cod: "050434", desc: "Toracoscopía para tratamiento de neumotórax, empiema, etc.", compl: 8 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES DE LA CAVIDAD CARDÍACA",
+                items: [
+                    { cod: "070103", desc: "Colocación de marcapaso definitivo unilateral.", compl: 5 },
+                    { cod: "070104", desc: "Colocación de marcapasos definitivo bicameral o epicárdico.", compl: 5 },
+                    { cod: "070105", desc: "Cambio / extracción de generador de marcapasos.", compl: 4 },
+                    { cod: "070112", desc: "Cateterismo de Corazón para marcapasos transitorio.", compl: 4 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES DE LAS ARTERIAS Y VENAS DE LOS MIEMBROS",
+                items: [
+                    { cod: "070612", desc: "Módulo de varices I: Microcirugía venosa unilateral.", compl: 4 },
+                    { cod: "070613", desc: "Módulo de varices II: Microcirugía venosa unilateral compleja.", compl: 5 },
+                    { cod: "070614", desc: "Módulo de varices III: Microcirugía venosa bilateral.", compl: 6 },
+                    { cod: "070715", desc: "Embolización selectiva / escleroterapia.", compl: 1 },
+                    { cod: "070660", desc: "Vía Central - Colocación de catéter doble lumen transitorio.", compl: 3 },
+                    { cod: "070661", desc: "Colocación de catéter doble lumen permanente.", compl: 4 },
+                    { cod: "070665", desc: "Colocación de catéter oncológico (port-a-cath).", compl: 4 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES DEL ESÓFAGO",
+                items: [
+                    { cod: "080101", desc: "Esofaguectomía total y reconstrucción en un tiempo.", compl: 10 },
+                    { cod: "080102", desc: "Esofaguectomía segmentaria (Biondi).", compl: 8 },
+                    { cod: "080103", desc: "Esofaguetomía total sin reconstrucción.", compl: 7 },
+                    { cod: "080104", desc: "Operación derivativa con colon.", compl: 8 },
+                    { cod: "080105", desc: "Cardiomiotomía Extramucosa (Heller) / Antirreflujo.", compl: 8 },
+                    { cod: "080106", desc: "Operaciones derivativas con estómago o yeyuno.", compl: 7 },
+                    { cod: "080108", desc: "Esofagotomía exploradora / Esofagorrafia.", compl: 6 },
+                    { cod: "080109", desc: "Tratamiento divertículo esofágico intratorácico.", compl: 7 },
+                    { cod: "080110", desc: "Esofagotomía cervical exploradora.", compl: 6 },
+                    { cod: "080111", desc: "Tratamiento divertículo esofágico cervical.", compl: 6 },
+                    { cod: "080114", desc: "Reoperación antirreflujo gastroesofágico.", compl: 9 },
+                    { cod: "080116", desc: "Esofagectomía distal con gastrectomía total.", compl: 9 },
+                    { cod: "080117", desc: "Esofagostomía temporaria o definitiva.", compl: 5 },
+                    { cod: "080118", desc: "Cierre de esofagostomía.", compl: 5 },
+                    { cod: "080119", desc: "Balón de Sengstaken-Blakemore.", compl: 3 },
+                    { cod: "080120", desc: "Operaciones paliativas hipertensión portal (Tanner).", compl: 9 },
+                    { cod: "080121", desc: "Cirugía antirreflujo videolaparoscópica.", compl: 10 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN LA PARED ABDOMINAL, PERITONEO Y RETROPERITONEO",
+                items: [
+                    { cod: "080201", desc: "Dermolipectomía abdominal.", compl: 7 },
+                    { cod: "080202", desc: "Hernioplastia diafragmática o isquiorrectal.", compl: 7 },
+                    { cod: "080203", desc: "Hernioplastia inguinal, crural.", compl: 5 },
+                    { cod: "080204", desc: "Hernioplastia umbilical y epigástrica simple.", compl: 5 },
+                    { cod: "080205", desc: "Eventroplastia videolaparoscópica.", compl: 6 },
+                    { cod: "080206", desc: "Eventración, hernia recidivada.", compl: 5 },
+                    { cod: "080207", desc: "Cierre de pared abdominal por evisceración.", compl: 5 },
+                    { cod: "080208", desc: "Laparotomía exploradora.", compl: 5 },
+                    { cod: "080209", desc: "Enterolisis.", compl: 4 },
+                    { cod: "080210", desc: "Videolaparoscopía exploradora.", compl: 4 },
+                    { cod: "080211", desc: "Hernioplastia Laparoscópica.", compl: 6 },
+                    { cod: "080212", desc: "Peritoneocentesis.", compl: 4 },
+                    { cod: "080213", desc: "Escisión de tumor retroperitoneal.", compl: 7 },
+                    { cod: "080214", desc: "Drenaje absceso intraperitoneal (Abierto/Laparoscópico).", compl: 6 },
+                    { cod: "080215", desc: "Laparotomía.", compl: 5 },
+                    { cod: "080216", desc: "Drenaje de absceso intraperitoneal percutáneo.", compl: 6 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN EL ESTÓMAGO Y DUODENO",
+                items: [
+                    { cod: "080301", desc: "Gastrectomía total / Subtotal ampliada por cáncer.", compl: 10 },
+                    { cod: "080302", desc: "Gastrectomía subtotal por patología benigna.", compl: 8 },
+                    { cod: "080303", desc: "Gastrotomía exploradora.", compl: 6 },
+                    { cod: "080304", desc: "Gastrostomía (Video/Percutánea/Quirúrgica).", compl: 5 },
+                    { cod: "080305", desc: "Gastrorrafia o duodenorrafia / Cierre úlcera.", compl: 5 },
+                    { cod: "080306", desc: "Gastroenteroanastomosis.", compl: 6 },
+                    { cod: "080307", desc: "Vagotomía con piloroplastia.", compl: 6 },
+                    { cod: "080308", desc: "Piloromiotomía, piloroplastia.", compl: 6 },
+                    { cod: "080309", desc: "Reconstrucción de gastroenteroanastomosis (Y de Roux).", compl: 7 },
+                    { cod: "080310", desc: "Cierre de fístula gastrocólica o gastroyeyunocólica.", compl: 6 },
+                    { cod: "080311", desc: "Cierre de gastrostomía.", compl: 5 },
+                    { cod: "080312", desc: "Vagotomía troncular / superselectiva.", compl: 6 },
+                    { cod: "080313", desc: "Parche yeyunal en duodeno.", compl: 6 },
+                    { cod: "080314", desc: "Vólvulo gástrico, devolvulación.", compl: 5 },
+                    { cod: "080315", desc: "Resección segmentaria de duodeno.", compl: 6 },
+                    { cod: "080316", desc: "Interposición de yeyuno.", compl: 6 },
+                    { cod: "080318", desc: "Gastrorrafia laparoscópica.", compl: 6 },
+                    { cod: "080319", desc: "Implante de botón gástrico.", compl: 5 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES DEL INTESTINO DELGADO",
+                items: [
+                    { cod: "080401", desc: "Enterectomía (Resección intestinal).", compl: 5 },
+                    { cod: "080402", desc: "Escisión divertículo de Meckel.", compl: 5 },
+                    { cod: "080403", desc: "Enterotomía / Enterostomía / Cierre fístulas.", compl: 5 },
+                    { cod: "080404", desc: "Derivaciones intestinales internas.", compl: 6 },
+                    { cod: "080405", desc: "Operación plástica en ileostomía.", compl: 4 },
+                    { cod: "080406", desc: "Plicatura de intestino delgado (Noble, Child).", compl: 5 },
+                    { cod: "080407", desc: "Devolvulación o desinvaginación intestinal.", compl: 4 },
+                    { cod: "080408", desc: "Yeyunostomía de alimentación.", compl: 5 },
+                    { cod: "080409", desc: "Interposición de yeyuno o íleon.", compl: 5 },
+                    { cod: "080410", desc: "Gastroyeyunostomía videolaparoscópica.", compl: 7 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN EL COLON Y RECTO",
+                items: [
+                    { cod: "080501", desc: "Colectomía total con anastomosis ileorrectal.", compl: 10 },
+                    { cod: "080502", desc: "Colectomía total (sin anastomosis).", compl: 9 },
+                    { cod: "080503", desc: "Hemicolectomía.", compl: 8 },
+                    { cod: "080504", desc: "Operación tipo Hartmann / Colectomía segmentaria.", compl: 7 },
+                    { cod: "080505", desc: "Resección anterior del recto (Dixon).", compl: 8 },
+                    { cod: "080506", desc: "Radical megacolon (Duhamel / Swenson).", compl: 9 },
+                    { cod: "080508", desc: "Proctocolectomía total.", compl: 10 },
+                    { cod: "080509", desc: "Proctosigmoidectomía abdominoperineal (Miles).", compl: 9 },
+                    { cod: "080511", desc: "Proctectomía por vía transanal o posterior.", compl: 6 },
+                    { cod: "080512", desc: "Proctectomía con prostatectomía o colpectomía.", compl: 8 },
+                    { cod: "080513", desc: "Proctotomía o sigmoideotomía abdominal.", compl: 6 },
+                    { cod: "080514", desc: "Hemicolectomía videolaparoscópica.", compl: 8 },
+                    { cod: "080518", desc: "Proctorrafia / Cierre fístula rectovaginal.", compl: 7 },
+                    { cod: "080519", desc: "Prolapso rectal: proctopexia abdominal.", compl: 6 },
+                    { cod: "080520", desc: "Cierre fístula rectovesical, colovesical, etc.", compl: 7 },
+                    { cod: "080521", desc: "Colostomía temporaria o definitiva.", compl: 5 },
+                    { cod: "080522", desc: "Plástica de Colostomía.", compl: 5 },
+                    { cod: "080523", desc: "Drenaje de absceso pelvirrectal vía transrectal.", compl: 5 },
+                    { cod: "080524", desc: "Apendicectomía convencional.", compl: 4 },
+                    { cod: "080525", desc: "Extracción instrumental fecalomas.", compl: 3 },
+                    { cod: "080526", desc: "Extracción manual de fecaloma.", compl: 2 },
+                    { cod: "080527", desc: "Cierre de colostomía.", compl: 5 },
+                    { cod: "080528", desc: "Devolvulación de colon.", compl: 6 },
+                    { cod: "080529", desc: "Rectocele: perineorrafia.", compl: 6 },
+                    { cod: "080530", desc: "Miectomía rectoanal (Lynn).", compl: 5 },
+                    { cod: "080531", desc: "Reconstrucción tránsito (Hartmann/Lahey).", compl: 7 },
+                    { cod: "080532", desc: "Resección anterior del recto baja.", compl: 8 },
+                    { cod: "080533", desc: "Proctocolectomía total con bolsa ileal.", compl: 10 },
+                    { cod: "080534", desc: "Exéresis de tumor presacro.", compl: 8 },
+                    { cod: "080535", desc: "Resección transanal lesiones polipoideas pared total.", compl: 5 },
+                    { cod: "080536", desc: "Resección transanal lesiones polipoideas pared parcial.", compl: 5 },
+                    { cod: "080537", desc: "Electrofulguración cáncer de recto.", compl: 3 },
+                    { cod: "080538", desc: "Apendicectomía Laparoscópica.", compl: 5 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN EL ANO",
+                items: [
+                    { cod: "080601", desc: "Tratamiento estenosis anal.", compl: 6 },
+                    { cod: "080603", desc: "Esfinteroplastía tipo Pickrel.", compl: 6 },
+                    { cod: "080604", desc: "Esfinterorrafia / Plicatura.", compl: 6 },
+                    { cod: "080605", desc: "Cerclaje de ano.", compl: 5 },
+                    { cod: "080606", desc: "Tratamiento hemorroides.", compl: 4 },
+                    { cod: "080607", desc: "Escisión hemorroide trombosada.", compl: 3 },
+                    { cod: "080609", desc: "Hemorroides: ligadura elástica, fotocoagulación, etc.", compl: 4 },
+                    { cod: "080611", desc: "Fistulectomía o fistulotomía simple.", compl: 4 },
+                    { cod: "080612", desc: "Tratamiento fisura anal - Esfinterotomía.", compl: 4 },
+                    { cod: "080614", desc: "Escisión lesión piel perianal.", compl: 4 },
+                    { cod: "080615", desc: "Condilomas acuminados endo y perianales.", compl: 4 },
+                    { cod: "080616", desc: "Drenaje de absceso perianal.", compl: 3 },
+                    { cod: "080617", desc: "Tratamiento radical absceso perianal.", compl: 4 },
+                    { cod: "080618", desc: "Fístula perianal compleja.", compl: 5 },
+                    { cod: "080619", desc: "Escisión local amplia tumor maligno de ano.", compl: 7 },
+                    { cod: "080620", desc: "Examen proctológico bajo anestesia.", compl: 4 },
+                    { cod: "080621", desc: "Rectosigmoideoscopia.", compl: 2 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN EL HÍGADO Y VÍAS BILIARES",
+                items: [
+                    { cod: "080701", desc: "Hepatectomía derecha o izquierda.", compl: 10 },
+                    { cod: "080702", desc: "Segmentectomía hepática.", compl: 7 },
+                    { cod: "080703", desc: "Hepatectomía parcial / Metastasetomía.", compl: 9 },
+                    { cod: "080704", desc: "Hepatostomía (Quistes/Abscesos).", compl: 7 },
+                    { cod: "080705", desc: "Sutura / Taponaje hepático.", compl: 5 },
+                    { cod: "080706", desc: "Biopsia de hígado.", compl: 4 },
+                    { cod: "080707", desc: "Punción de hígado percutánea.", compl: 4 },
+                    { cod: "080708", desc: "Colecistostomía percutánea.", compl: 5 },
+                    { cod: "080709", desc: "Colecistectomía laparotómica.", compl: 5 },
+                    { cod: "080710", desc: "Sección ampolla de Vater / Papilotomía.", compl: 7 },
+                    { cod: "080711", desc: "Tratamiento cálculos coledocianos.", compl: 6 },
+                    { cod: "080712", desc: "Anastomosis biliodigestivas simples.", compl: 7 },
+                    { cod: "080713", desc: "Anastomosis biliodigestivas complejas.", compl: 9 },
+                    { cod: "080714", desc: "Reparación vía biliar (Bismuth I y II).", compl: 9 },
+                    { cod: "080715", desc: "Extracción instrumental percutánea cálculos.", compl: 6 },
+                    { cod: "080716", desc: "Reparación vía biliar (Bismuth III y IV).", compl: 9 },
+                    { cod: "080717", desc: "Resección vía biliar principal por tumor/quiste.", compl: 9 },
+                    { cod: "080718", desc: "Tratamiento percutáneo estenosis vía biliar.", compl: 7 },
+                    { cod: "080719", desc: "Drenaje percutáneo vía biliar.", compl: 7 },
+                    { cod: "080720", desc: "Drenaje percutáneo colección intrahepática.", compl: 6 },
+                    { cod: "080721", desc: "Ligadura / Embolización arteria hepática.", compl: 7 },
+                    { cod: "080727", desc: "Ampulectomía.", compl: 8 },
+                    { cod: "080728", desc: "Colecistectomía Videolaparoscópica.", compl: 6 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN EL PÁNCREAS",
+                items: [
+                    { cod: "080801", desc: "Duodenopancreatectomía cefálica.", compl: 10 },
+                    { cod: "080802", desc: "Pancreatoyeyunoanastomosis.", compl: 7 },
+                    { cod: "080803", desc: "Enucleación tumor / Escisión lesión páncreas.", compl: 7 },
+                    { cod: "080804", desc: "Pancreatectomía corporocaudal más esplenectomía.", compl: 9 },
+                    { cod: "080805", desc: "Biopsia quirúrgica / Sutura pancreática.", compl: 5 },
+                    { cod: "080806", desc: "Pancreatectomía corporocaudal con bazo.", compl: 9 },
+                    { cod: "080807", desc: "Secuestrectomía pancreática por necrosis.", compl: 6 },
+                    { cod: "080808", desc: "Istmectomía (pancreatectomía central).", compl: 9 },
+                    { cod: "080809", desc: "Papilectomía con reinserción colédoco/Wirsung.", compl: 8 },
+                    { cod: "080810", desc: "Drenaje externo quirúrgico pseudoquiste/absceso.", compl: 7 },
+                    { cod: "080811", desc: "Drenaje externo percutáneo pseudoquiste.", compl: 7 },
+                    { cod: "080812", desc: "Biopsia percutánea guiada tumor pancreático.", compl: 5 },
+                    { cod: "080813", desc: "Wirsungrafía.", compl: 4 },
+                    { cod: "080814", desc: "Colocación de Stent.", compl: 7 },
+                    { cod: "080815", desc: "Drenaje pseudoquiste transmural/transpapilar.", compl: 8 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN EL BAZO",
+                items: [
+                    { cod: "080901", desc: "Esplenectomía total.", compl: 7 },
+                    { cod: "080902", desc: "Punción/Biopsia esplénica percutánea.", compl: 5 },
+                    { cod: "080903", desc: "Esplenectomía segmentaria.", compl: 8 },
+                    { cod: "080904", desc: "Sutura / Esplenopexia.", compl: 6 },
+                    { cod: "080905", desc: "Esplenectomía laparoscópica.", compl: 8 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES EN LOS GANGLIOS LINFÁTICOS",
+                items: [
+                    { cod: "090101", desc: "Linfadenectomía axilar o inguinal radical unilateral.", compl: 7 },
+                    { cod: "090102", desc: "Linfadenectomía radical bilateral.", compl: 8 },
+                    { cod: "090103", desc: "Escisión lesión conductos linfáticos.", compl: 5 },
+                    { cod: "090104", desc: "Drenaje de seno linfático.", compl: 4 },
+                    { cod: "090105", desc: "Linfadenectomía biopsia.", compl: 3 },
+                    { cod: "090106", desc: "Linfadenotomía.", compl: 1 },
+                    { cod: "090107", desc: "Biopsia por punción.", compl: 2 },
+                    { cod: "090108", desc: "Disección para linfoadenografía.", compl: 4 },
+                    { cod: "090109", desc: "Biopsia ganglio centinela.", compl: 5 },
+                    { cod: "090110", desc: "Linfadenectomía cervical radical unilateral.", compl: 7 },
+                    { cod: "090111", desc: "Linfadenectomía cervical radical bilateral.", compl: 8 },
+                    { cod: "090112", desc: "Linfadenectomía iliobturatriz radical unilateral.", compl: 7 },
+                    { cod: "090113", desc: "Linfadenectomía iliobturatriz radical bilateral.", compl: 8 },
+                    { cod: "090114", desc: "Linfadenectomía lumboaórtica (Abdominal).", compl: 8 }
+                ]
+            },
+            {
+                categoria: "OPERACIONES DE LA PIEL Y TEJIDO CELULAR SUBCUTÁNEO",
+                items: [
+                    { cod: "130101", desc: "Quiste dermoideo sacro coccígeo.", compl: 4 },
+                    { cod: "130102", desc: "Escisión tumor maligno de piel.", compl: 4 },
+                    { cod: "130103", desc: "Angioma cavernoso (>5cm).", compl: 4 },
+                    { cod: "130104", desc: "Escisión local lesión única.", compl: 3 },
+                    { cod: "130105", desc: "Incisión y drenaje de absceso superficial.", compl: 2 },
+                    { cod: "130106", desc: "Destrucción de lesión (verruga, nevus, etc.).", compl: 3 },
+                    { cod: "130107", desc: "Escisión local lesiones múltiples.", compl: 2 },
+                    { cod: "130108", desc: "Biopsia piel/tejido celular/muscular.", compl: 3 },
+                    { cod: "130109", desc: "Ungüectomía simple.", compl: 2 },
+                    { cod: "130110", desc: "Sutura herida de piel.", compl: 2 },
+                    { cod: "130112", desc: "Escisión lipoma / granuloma.", compl: 3 },
+                    { cod: "130113", desc: "Lipoma gigante (>5cm) o profundo.", compl: 4 },
+                    { cod: "130114", desc: "Drenaje absceso profundo / Cuerpo extraño.", compl: 4 },
+                    { cod: "130115", desc: "Implantación de pellets.", compl: 3 },
+                    { cod: "130117", desc: "Extracción cuerpo extraño superficial.", compl: 2 },
+                    { cod: "130118", desc: "Sutura herida >10cm o cara.", compl: 3 },
+                    { cod: "130119", desc: "Colocación VAC en quirófano.", compl: 3 }
+                ]
+            },
+            {
+                categoria: "CIRUGÍA PLÁSTICA Y REPARADORA",
+                items: [
+                    { cod: "130206", desc: "Zetaplastia.", compl: 3 },
+                    { cod: "130207", desc: "Injerto de piel por área.", compl: 3 },
+                    { cod: "130211", desc: "Colgajo miocutáneo.", compl: 7 },
+                    { cod: "130212", desc: "Colgajos libres con microcirugía.", compl: 7 }
+                ]
+            },
+            {
+                categoria: "TRATAMIENTO DE LAS QUEMADURAS",
+                items: [
+                    { cod: "130304", desc: "Escisión escaras / Curación quemado.", compl: 2 },
+                    { cod: "130305", desc: "Escarotomía descompresiva.", compl: 5 },
+                    { cod: "130306", desc: "Escarectomía lesiones por decúbito.", compl: 4 },
+                    { cod: "130307", desc: "Toilette quirúrgica de herida.", compl: 3 }
+                ]
+            },
+            {
+                categoria: "CIRUGÍAS INVASIVAS MÍNIMAS",
+                items: [
+                    { cod: "493000", desc: "Esclerosis de cavidades.", compl: 4 },
+                    { cod: "493001", desc: "Punción aspiración aguja fina ecoguiada 1.", compl: 3 },
+                    { cod: "493002", desc: "Punción aspiración aguja fina ecoguiada 2.", compl: 4 },
+                    { cod: "493003", desc: "Punción aspiración aguja fina por TAC 1.", compl: 3 },
+                    { cod: "493004", desc: "Biopsia con Aguja Fina por TAC 2.", compl: 4 },
+                    { cod: "493005", desc: "Biopsia Aguja Gruesa (Tru-Cut) ecoguiada.", compl: 4 },
+                    { cod: "493006", desc: "Biopsia Aguja Gruesa (Tru-Cut) por TAC.", compl: 4 },
+                    { cod: "493010", desc: "Colecistostomía Percutánea.", compl: 5 },
+                    { cod: "493011", desc: "Gastrostomía Percutánea.", compl: 5 },
+                    { cod: "493012", desc: "Gastroyeyunostomía Percutánea.", compl: 5 },
+                    { cod: "493013", desc: "Implante de botón gástrico.", compl: 5 },
+                    { cod: "493014", desc: "Nefrostomía Percutánea.", compl: 5 },
+                    { cod: "493015", desc: "Traqueostomía percutánea.", compl: 5 },
+                    { cod: "493016", desc: "Recambio traqueostomía complejo.", compl: 4 },
+                    { cod: "493017", desc: "Recambio botón gástrico en quirófano.", compl: 5 },
+                    { cod: "493020", desc: "Drenaje biliar percutáneo externo.", compl: 7 },
+                    { cod: "493021", desc: "Drenaje biliar percutáneo interno-extern.", compl: 7 },
+                    { cod: "493022", desc: "Estenosis benigna vía biliar (sesión).", compl: 7 },
+                    { cod: "493023", desc: "Extracción litiasis biliar.", compl: 7 },
+                    { cod: "493024", desc: "Catéter ureteral doble pig-tail.", compl: 6 },
+                    { cod: "493025", desc: "Nefrourestomía percutánea.", compl: 6 },
+                    { cod: "493026", desc: "Drenaje colecciones ecoguiadas.", compl: 6 },
+                    { cod: "493027", desc: "Drenaje colecciones bajo TAC.", compl: 6 },
+                    { cod: "493028", desc: "Dilatación tubo digestivo estenosis.", compl: 6 },
+                    { cod: "493030", desc: "Trat. Percutáneo necrosis pancreática.", compl: 7 },
+                    { cod: "493031", desc: "Endoprótesis tubo digestivo.", compl: 7 },
+                    { cod: "493032", desc: "Endoprótesis biliar metálica (Stent).", compl: 7 },
+                    { cod: "493033", desc: "Cistogastrostomía percutánea.", compl: 7 },
+                    { cod: "493034", desc: "Radiofrecuencia Lesiones Tumorales.", compl: 8 }
+                ]
+            }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const complexityFilter = document.getElementById('complexityFilter');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const initialState = document.getElementById('initialState');
+        const toast = document.getElementById('toast');
+        const statsCounter = document.getElementById('statsCounter');
+
+        // Inicializar categorías en el select
+        function initFilters() {
+            database.forEach(sec => {
+                const opt = document.createElement('option');
+                opt.value = sec.categoria;
+                opt.textContent = sec.categoria;
+                categoryFilter.appendChild(opt);
+            });
+        }
+
+        function normalizeText(text) {
+            return text.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        function highlightMatch(text, query) {
+            if (!query) return text;
+            const normalizedText = normalizeText(text);
+            const normalizedQuery = normalizeText(query);
+            const index = normalizedText.indexOf(normalizedQuery);
+            if (index >= 0) {
+                const part = text.substring(index, index + query.length);
+                return text.split(part).join(`<span class="highlight">${part}</span>`);
+            }
+            return text;
+        }
+
+        function copyCode(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(0)';
+            }, 2000);
+        }
+
+        function render() {
+            const searchVal = searchInput.value.trim();
+            const catVal = categoryFilter.value;
+            const compVal = complexityFilter.value;
+            
+            resultsContainer.innerHTML = '';
+            
+            // Si no hay ningún criterio de búsqueda/filtro activo, ocultar todo
+            if (!searchVal && !catVal && !compVal) {
+                initialState.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                statsCounter.innerHTML = "Listo";
+                return;
+            }
+
+            initialState.classList.add('hidden');
+            const query = normalizeText(searchVal);
+            let total = 0;
+
+            database.forEach((sec, idx) => {
+                // Filtrar por categoría si se seleccionó una
+                if (catVal && sec.categoria !== catVal) return;
+
+                const matches = sec.items.filter(i => {
+                    const textMatches = !searchVal || 
+                                       normalizeText(i.cod).includes(query) || 
+                                       normalizeText(i.desc).includes(query);
+                    const compMatches = !compVal || i.compl.toString() === compVal;
+                    
+                    return textMatches && compMatches;
+                });
+
+                if (matches.length > 0) {
+                    total += matches.length;
+                    const secEl = document.createElement('div');
+                    secEl.className = 'animate-item mb-6';
+                    secEl.style.animationDelay = `${idx * 0.02}s`;
+                    
+                    let html = `
+                        <div class="flex items-center gap-3 mb-3 px-2">
+                            <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest leading-none">${sec.categoria}</h3>
+                            <div class="h-px bg-slate-200/50 flex-1"></div>
+                        </div>
+                        <div class="space-y-3">
+                    `;
+
+                    matches.forEach(item => {
+                        const hCod = highlightMatch(item.cod, searchVal);
+                        const hDesc = highlightMatch(item.desc, searchVal);
+                        const isHigh = item.compl > 7;
+
+                        html += `
+                            <div class="item-card rounded-2xl p-4 shadow-sm active:bg-white/90">
+                                <div class="flex items-start justify-between gap-3 mb-3">
+                                    <button onclick="copyCode('${item.cod}')" class="bg-slate-900 text-white text-xs font-mono font-bold px-3 py-2 rounded-xl flex items-center gap-2 shadow-md shrink-0">
+                                        <span>${hCod}</span>
+                                        <i class="fa-solid fa-copy text-[10px] opacity-50"></i>
+                                    </button>
+                                    <div class="flex flex-col items-end shrink-0">
+                                        <span class="text-[9px] font-black text-slate-400 uppercase mb-1 tracking-tighter">Complejidad</span>
+                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border ${isHigh ? 'bg-rose-500/10 text-rose-600 border-rose-200/50' : 'bg-blue-500/10 text-blue-600 border-blue-200/50'}">
+                                            NIVEL ${item.compl}
+                                        </span>
+                                    </div>
+                                </div>
+                                <p class="text-slate-700 text-sm font-semibold leading-relaxed mb-3">${hDesc}</p>
+                                <div class="flex gap-1 w-full">
+                                    ${Array.from({length: 10}).map((_, i) => `
+                                        <div class="flex-1 complexity-bar ${i < item.compl ? (isHigh ? 'bg-rose-400' : 'bg-blue-400') : 'bg-slate-200/30'}"></div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `</div>`;
+                    secEl.innerHTML = html;
+                    resultsContainer.appendChild(secEl);
+                }
+            });
+
+            if (total === 0) {
+                emptyState.classList.remove('hidden');
+                statsCounter.innerHTML = "0 Encontrados";
+            } else {
+                emptyState.classList.add('hidden');
+                statsCounter.innerHTML = `${total} Encontrados`;
+            }
+        }
+
+        // Listeners
+        searchInput.addEventListener('input', render);
+        categoryFilter.addEventListener('change', render);
+        complexityFilter.addEventListener('change', render);
+
+        window.onload = () => {
+            initFilters();
+            render();
+        };
+    </script>
+</body>
+</html>
